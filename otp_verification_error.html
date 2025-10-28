@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OTP Verification</title>
+  <style>
+    :root{
+      --bg:#f7f8fb; --text:#0f172a; --muted:#6b7280; --brand:#e0072a; --brand-600:#cc0626; --surface:#ffffff; --ring:rgba(224,7,42,.25);
+      /* Responsive sizing */
+      --card-pad-x: clamp(16px, 6vw, 30px);
+      --card-pad-y: clamp(22px, 6vw, 38px);
+      --otp-size: clamp(36px, 12vw, 56px);
+      --otp-gap: clamp(6px, 3vw, 12px);
+      --radius: 20px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; overflow:hidden}
+    body{margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Arial; background:var(--bg); color:var(--text);}
+
+    /* Centered shell */
+    .center{min-height:100vh; display:grid; place-items:center; padding:clamp(10px, 4vw, 20px)}
+
+    /* OTP Card */
+    .card{width:min(520px, 92vw); background:var(--surface); border-radius:var(--radius); box-shadow:0 18px 50px rgba(2,8,23,.12); padding:var(--card-pad-y) var(--card-pad-x); text-align:center}
+    .card h1{margin:0 0 10px; font-size:clamp(20px, 4.8vw, 26px)}
+    .card p{margin:0 0 clamp(14px, 4vw, 24px); color:var(--muted); font-size:clamp(13px, 3.6vw, 16px)}
+
+    /* OTP inputs */
+    .otp{display:flex; justify-content:center; flex-wrap:nowrap; gap:var(--otp-gap); margin:8px 0 clamp(12px, 4vw, 22px)}
+    .otp input{width:var(--otp-size); height:calc(var(--otp-size) + 8px); text-align:center; font-size:clamp(16px, 5vw, 20px); border-radius:12px; border:1px solid #e5e7eb; outline:none; background:#fff; transition:.15s}
+    .otp input:focus{border-color:var(--brand); box-shadow:0 0 0 4px var(--ring)}
+
+    /* Buttons */
+    .row{display:flex; justify-content:center; gap:clamp(8px, 3vw, 14px); align-items:center}
+    .btn{border:none; border-radius:12px; padding:clamp(10px, 2.8vw, 14px) clamp(14px, 4vw, 18px); font-weight:600; cursor:pointer; transition:transform .05s; font-size:clamp(13px, 3.6vw, 15px)}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:var(--brand); color:#fff}
+    .btn-primary:hover{background:var(--brand-600)}
+    .btn-link{background:transparent; color:var(--brand-600)}
+    .btn-link[disabled]{color:#9ca3af; cursor:not-allowed}
+    .timer{margin-top:8px; font-size:clamp(12px, 3.2vw, 13px); color:var(--muted)}
+
+    /* Error modal */
+    .backdrop{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(2,8,23,.55); padding:clamp(10px, 4vw, 20px)}
+    .backdrop[aria-hidden="false"]{display:flex}
+    .modal{width:min(460px, 92vw); background:#fff; border-radius:18px; padding:clamp(18px, 5.2vw, 26px); text-align:center; box-shadow:0 30px 80px rgba(2,8,23,.35); animation:pop .15s ease-out; position:relative}
+    @keyframes pop{from{transform:scale(.97); opacity:0} to{transform:scale(1); opacity:1}}
+    .modal .x{position:absolute; right:12px; top:12px; width:clamp(30px, 8vw, 36px); height:clamp(30px, 8vw, 36px); border-radius:999px; border:1px solid #e5e7eb; background:#fff; display:grid; place-items:center; cursor:pointer}
+    .icon{width:clamp(72px, 22vw, 96px); height:clamp(72px, 22vw, 96px); border-radius:999px; border:10px solid rgba(224,7,42,.08); display:grid; place-items:center; margin:6px auto 12px}
+    .icon svg{width:clamp(32px, 9vw, 44px); height:clamp(32px, 9vw, 44px)}
+    .modal h2{font-size:clamp(18px, 5vw, 22px); margin:6px 0 4px}
+    .modal p{font-size:clamp(13px, 3.8vw, 15px); color:#6b7280}
+
+    /* Smallest devices: allow inputs to wrap if needed */
+    @media (max-width: 320px){
+      .otp{flex-wrap:wrap}
+    }
+  </style>
+</head>
+<body>
+  <main class="center">
+    <section class="card" aria-labelledby="t">
+      <h1 id="t">OTP Verification</h1>
+      <p>Enter the 6‑digit code sent to your number.</p>
+
+      <form id="otpForm" autocomplete="one-time-code" inputmode="numeric" novalidate>
+        <div class="otp" aria-label="Enter 6 digits">
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+          <input maxlength="1" />
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" type="submit" id="proceed">PROCEED</button>
+          <button class="btn btn-link" type="button" id="resend" disabled>RESEND</button>
+        </div>
+        <div class="timer">Request new OTP in <span id="count">00:30</span></div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Error Modal -->
+  <div class="backdrop" id="backdrop" aria-hidden="true" role="dialog" aria-labelledby="mTitle">
+    <div class="modal">
+      <button class="x" id="close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e0072a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" opacity=".25" />
+          <path d="M15.5 8.5L8.5 15.5M8.5 8.5l7 7" />
+        </svg>
+      </div>
+      <h2 id="mTitle">OTP Match Failed</h2>
+      <p>Please enter the correct OTP to proceed.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-primary" id="ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CORRECT_OTP = '123456';
+
+    // Inputs behavior
+    const inputs = Array.from(document.querySelectorAll('.otp input'));
+    inputs.forEach((inp, i) => {
+      inp.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g,'').slice(0,1);
+        if (e.target.value && i < inputs.length - 1) inputs[i+1].focus();
+      });
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !inp.value && i>0) inputs[i-1].focus();
+        if (e.key === 'ArrowLeft' && i>0) inputs[i-1].focus();
+        if (e.key === 'ArrowRight' && i<inputs.length-1) inputs[i+1].focus();
+      });
+      inp.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0, inputs.length);
+        for (let j=0;j<text.length;j++) inputs[j].value = text[j];
+        const last = Math.min(text.length, inputs.length)-1; if (last>=0) inputs[last].focus();
+      });
+    });
+
+    // Timer + resend
+    const timerEl = document.getElementById('count');
+    const resendBtn = document.getElementById('resend');
+    let seconds = 30, tick;
+    function startTimer(){
+      clearInterval(tick); seconds = 30; resendBtn.disabled = true;
+      tick = setInterval(()=>{
+        seconds--; if (seconds<=0){ clearInterval(tick); resendBtn.disabled = false; timerEl.textContent = '00:00'; return; }
+        timerEl.textContent = '00:' + String(seconds).padStart(2,'0');
+      },1000);
+    }
+    startTimer();
+    resendBtn.addEventListener('click', ()=>{ inputs.forEach(i=>i.value=''); inputs[0].focus(); startTimer(); });
+
+    // Modal handlers
+    const backdrop = document.getElementById('backdrop');
+    const closeBtn = document.getElementById('close');
+    const okBtn = document.getElementById('ok');
+    function openModal(){ backdrop.setAttribute('aria-hidden','false'); okBtn.focus(); }
+    function closeModal(){ backdrop.setAttribute('aria-hidden','true'); }
+    closeBtn.addEventListener('click', closeModal);
+    okBtn.addEventListener('click', closeModal);
+
+    // Submit
+    document.getElementById('otpForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const value = inputs.map(i=>i.value).join('');
+      if (value === CORRECT_OTP){
+        alert('OTP Verified');
+      } else {
+        openModal();
+      }
+    });
+  </script>
+</body>
+</html>

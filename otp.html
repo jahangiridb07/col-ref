@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OTP Verification</title>
+  <style>
+    :root{
+      --bg: #f3f4f6;
+      --card-bg:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --primary:#ff7b8a;       /* soft pink */
+      --primary-dark:#ff5f75;
+      --disabled:#f7c9d0;
+      --ring:#9ca3af;
+      --shadow:0 10px 25px rgba(0,0,0,.08);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      background: var(--bg);
+      color: var(--text);
+      display:grid;
+      min-height:100dvh;
+      place-items:center;
+    }
+    .card{
+      background:var(--card-bg);
+      width:min(560px, 92vw);
+      border-radius: var(--radius);
+      padding: clamp(20px, 5vw, 36px);
+      box-shadow: var(--shadow);
+      border: 1px solid #e5e7eb;
+    }
+    h1{
+      margin:0 0 6px;
+      font-size: clamp(20px, 3.5vw, 28px);
+      text-align:center;
+      font-weight:800;
+    }
+    .subhead{
+      text-align:center;
+      color:var(--muted);
+      margin-bottom: 22px;
+      font-weight:600;
+    }
+    .otp-label{
+      text-align:center;
+      margin: 8px 0 12px;
+      color:#111827;
+      font-weight:600;
+    }
+    .otp{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      margin: 10px 0 18px;
+    }
+    .otp input{
+      width:52px; height:56px;
+      text-align:center;
+      font-size:24px;
+      border-radius:10px;
+      border:1.5px solid #e5e7eb;
+      outline:none;
+      background:#fff;
+      transition:.15s border, .15s box-shadow, .15s transform;
+    }
+    .otp input:focus{
+      border-color: var(--ring);
+      box-shadow: 0 0 0 4px rgba(156,163,175,.2);
+      transform: translateY(-1px);
+    }
+    .otp input.filled{
+      border-color:#d1d5db;
+    }
+    .actions{
+      display:flex;
+      justify-content:center;
+    }
+    .btn{
+      width: 220px;
+      height: 44px;
+      border-radius: 999px;
+      border:none;
+      color:white;
+      background: var(--primary);
+      font-weight:700;
+      letter-spacing:.4px;
+      cursor:pointer;
+      transition: .2s background, .2s transform, .2s box-shadow, .2s opacity;
+      box-shadow: 0 8px 18px rgba(255, 95, 117, .3);
+    }
+    .btn:hover{ background: var(--primary-dark) }
+    .btn:active{ transform: translateY(1px) }
+    .btn:disabled{
+      background: var(--disabled);
+      cursor:not-allowed;
+      box-shadow:none;
+      opacity:.9;
+    }
+    .helper{
+      margin-top:14px;
+      text-align:center;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .helper a{
+      color: var(--primary-dark);
+      text-decoration:none;
+      font-weight:700;
+      pointer-events:auto;
+    }
+    .helper a.disabled{
+      color:#9ca3af;
+      pointer-events:none;
+      text-decoration:none;
+      font-weight:600;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main" aria-labelledby="title">
+    <h1 id="title">Enter the OTP sent to your registered mobile number</h1>
+    <div class="subhead" aria-hidden="true"></div>
+
+    <div class="otp-label">Enter OTP</div>
+
+    <form id="otpForm" autocomplete="one-time-code" novalidate>
+      <div class="otp" id="otpBox" aria-label="One-time passcode input" role="group">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 5">
+        <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 6">
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="proceedBtn" type="submit" disabled>PROCEED</button>
+      </div>
+
+      <div class="helper" id="helperText">
+        Having trouble? <a id="resendLink" class="disabled" href="#">Request a new OTP in <span id="timer">00:30</span></a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    // ===== OTP Inputs =====
+    const inputs = Array.from(document.querySelectorAll('#otpBox input'));
+    const btn = document.getElementById('proceedBtn');
+    const form = document.getElementById('otpForm');
+
+    const RESEND_SECONDS = 30;
+    let remaining = RESEND_SECONDS;
+    const timerEl = document.getElementById('timer');
+    const resendLink = document.getElementById('resendLink');
+
+    // focus first input on load
+    inputs[0].focus();
+
+    function updateProceedState() {
+      const allFilled = inputs.every(i => i.value.trim().length === 1);
+      btn.disabled = !allFilled;
+      inputs.forEach(i => i.classList.toggle('filled', i.value));
+    }
+
+    // Handle typing, only digits, auto-advance
+    inputs.forEach((input, idx) => {
+      input.addEventListener('input', (e) => {
+        let v = e.target.value.replace(/\D/g, '');
+        if (v.length > 1) v = v.slice(-1);
+        e.target.value = v;
+
+        if (v && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+          inputs[idx + 1].select();
+        }
+        updateProceedState();
+      });
+
+      // Backspace: clear & move back
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+          inputs[idx - 1].focus();
+          inputs[idx - 1].value = '';
+          updateProceedState();
+          e.preventDefault();
+        }
+        // Arrow navigation
+        if (e.key === 'ArrowLeft' && idx > 0) inputs[idx - 1].focus();
+        if (e.key === 'ArrowRight' && idx < inputs.length - 1) inputs[idx + 1].focus();
+      });
+    });
+
+    // Paste full code into the first box
+    inputs[0].addEventListener('paste', (e) => {
+      const text = (e.clipboardData || window.clipboardData).getData('text');
+      if (!text) return;
+      const digits = text.replace(/\D/g, '').slice(0, inputs.length).split('');
+      if (!digits.length) return;
+
+      e.preventDefault();
+      inputs.forEach((inp, i) => inp.value = digits[i] || '');
+      const nextIdx = Math.min(digits.length, inputs.length - 1);
+      inputs[nextIdx].focus();
+      updateProceedState();
+    });
+
+    // Submit (demo)
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = inputs.map(i => i.value).join('');
+      // TODO: send `code` to your backend via fetch()
+      btn.disabled = true;
+      btn.textContent = 'VERIFYING...';
+
+      // Simulate async verify
+      setTimeout(() => {
+        alert('Submitted OTP: ' + code);
+        btn.textContent = 'PROCEED';
+        updateProceedState();
+      }, 900);
+    });
+
+    // ===== Resend Timer =====
+    function tickTimer() {
+      const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const ss = String(remaining % 60).padStart(2, '0');
+      timerEl.textContent = `${mm}:${ss}`;
+      if (remaining <= 0) {
+        resendLink.classList.remove('disabled');
+        resendLink.textContent = 'Request a new OTP';
+        return;
+      }
+      remaining -= 1;
+      setTimeout(tickTimer, 1000);
+    }
+    tickTimer();
+
+    resendLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (resendLink.classList.contains('disabled')) return;
+
+      // TODO: Call backend to trigger new OTP
+      resendLink.classList.add('disabled');
+      remaining = RESEND_SECONDS;
+      resendLink.innerHTML = `Request a new OTP in <span id="timer">00:${String(RESEND_SECONDS).padStart(2,'0')}</span>`;
+      // rebind timerEl reference after replacing innerHTML
+      timerEl = document.querySelector('#timer');
+      tickTimer();
+
+      // Clear inputs for new attempt
+      inputs.forEach(i => i.value = '');
+      updateProceedState();
+      inputs[0].focus();
+    });
+  </script>
+</body>
+</html>

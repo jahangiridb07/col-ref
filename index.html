@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>col Refer a Friend – Combined with Offer Modal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ------------------ FIRST PART (index.html base) ------------------ */
+:root{
+  --brand1:#c61633;
+  --brand2:#8f0a20;
+  --ink:#0f172a;
+  --muted:#6b7280;
+  --gold:#f4c15d;
+  --bg:#f3f4f6;
+  --card:#ffffff;
+  --radius-xl:22px;
+  --radius-lg:18px;
+  --radius-md:14px;
+  --shadow-1:0 18px 48px rgba(0,0,0,.16);
+  --shadow-soft:0 10px 26px rgba(0,0,0,.10);
+  --play:#eb3a42;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,Arial;line-height:1.45}
+.container{width:min(1140px,94vw);margin-inline:auto}
+
+/* Hero */
+.hero{position:relative;padding-top:18px}
+.hero-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:-10px;align-items:start}
+.megaphone{position:relative;min-height:360px;display:flex;align-items:flex-end;padding-left:10px}
+.megaphone img{width:min(560px,100%);height:auto;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.12))}
+
+/* Refer card */
+.card-red{background:linear-gradient(180deg,var(--brand1),var(--brand2));color:#fff;border-radius:var(--radius-xl);padding:24px 22px;box-shadow:var(--shadow-1);width:min(420px,100%);margin-left:auto;position:relative}
+.card-red h3{margin:0 0 6px;font-size:30px;letter-spacing:.5px;font-weight:900}
+.card-red .sub{margin:0 0 12px;opacity:.95;font-weight:600;font-size:13px}
+/* Button placed above the title */
+.open-offer-btn{position:absolute;right:16px;top:16px;background:#111827;color:#fff;border:none;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:800;font-size:12px;letter-spacing:.3px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.open-offer-btn:hover{filter:brightness(.95);transform:translateY(1px)}
+
+.steps-head{position:relative;margin:8px 0 14px;padding:8px 0 0}
+.steps-head .track{height:3px;background:rgba(255,255,255,.25);border-radius:999px;position:relative;margin:0 54px}
+.steps-head .dot{position:absolute;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.steps-head .dot.left{left:0}
+.steps-head .dot.right{right:0;opacity:.6}
+.steps-labels{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.95;margin-top:6px;text-transform:uppercase;letter-spacing:.4px}
+.field{margin-top:12px}
+.input{width:100%;height:44px;border-radius:12px;outline:none;border:1.2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#fff;padding:10px 12px;transition:.15s border,.15s background}
+.input::placeholder{color:rgba(255,255,255,.85)}
+.input:focus{background:rgba(255,255,255,.22);border-color:#fff}
+.info-pill{display:flex;gap:10px;align-items:center;border-radius:12px;padding:10px 12px;margin-top:12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:600}
+.info-pill .icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#2b2b2b66;border:1px solid rgba(255,255,255,.16)}
+.btn{width:100%;height:46px;border:none;border-radius:10px;margin-top:14px;font-weight:800;letter-spacing:.4px;color:#fff;background:#ef5566;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.25);transition:transform .12s ease,background .15s ease}
+.btn:hover{background:#e44558;transform:translateY(1px)}
+.below{margin-top:24px;background:#fff;border-radius:22px;box-shadow:var(--shadow-soft);padding:28px 24px 30px}
+.below h1{margin:0 0 8px;font-size:clamp(26px,4.6vw,46px);font-weight:900;line-height:1.05}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:12px}
+.item{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;position:relative;padding-right:24px}
+.item:not(:last-child)::after{content:"";position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;background:radial-gradient(circle closest-side,#d4b15d 65%,transparent 66%) 0 50%/6px 6px repeat-x;opacity:.6}
+.iicon{width:52px;height:52px;border-radius:14px;background:#fff6dd;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #ffe2a6;font-size:26px}
+.item b{font-size:16px}
+.item p{margin:2px 0 0;color:#777;font-size:13px}
+.mobile { display: none; }
+.desktop { display: block; }
+
+/* Responsive */
+@media(max-width:980px){.hero-wrap{grid-template-columns:1fr}.card-red{margin-inline:auto}.megaphone{justify-content:center;min-height:0}.megaphone img{width:min(420px,100%)}}
+@media (max-width: 768px) {.desktop { display: none; }.mobile { display: block; }}
+@media(max-width:640px){.three{grid-template-columns:1fr}.item::after{display:none}}
+
+/* ------------------ SECOND PART (Cards + Help) ------------------ */
+.wrap2{width:min(1120px,92vw);margin:40px auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card2{position:relative;height:400px;border-radius:24px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.12)}
+.reward{background:radial-gradient(140% 140% at 10% 10%,#1c2654 0%,#0b132d 50%,#0a0f22 100%);color:#fff;padding:30px 24px;display:flex;flex-direction:column;justify-content:flex-start}
+.reward h2{margin:0 0 8px;line-height:1.2;font-weight:900;font-size:clamp(22px,2.6vw,28px)}
+.reward h2 em{font-style:normal;color:#9cc0ff}
+.reward p{margin:0;max-width:56ch;opacity:.95;font-size:14px}
+.reward .cutout{position:absolute;left:16px;bottom:-6px;width:65%;height:auto;background:url('referal-pic.png') left bottom/contain no-repeat;filter:drop-shadow(0 10px 22px rgba(0,0,0,.35));pointer-events:none}
+.video{background:#000}
+.video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pill{position:absolute;left:18px;right:18px;bottom:18px;background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 24px rgba(0,0,0,.1)}
+.txt{flex:1 1 auto;min-width:0}
+.txt time{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.txt b{display:block;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:var(--play);color:#fff;box-shadow:0 10px 22px rgba(235,58,66,.35);border:none;cursor:pointer}
+.play svg{width:16px;height:16px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.card2{height:400px}}
+
+/* ------------------ Help section ------------------ */
+.help-strip {padding: 40px 0;display: flex;justify-content: center;}
+.help-card {background: #fff;border-radius: 14px;box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);width: min(1100px, 90vw);padding: 20px 30px;display: flex;justify-content: space-between;align-items: center;gap: 20px;}
+.help-left {display: flex;align-items: center;gap: 18px;}
+.help-title {font-size: clamp(36px, 6vw, 72px);font-weight: 900;color: #d1d5db;margin: 0;line-height: 1;position: relative;}
+.help-img {height: 50px;width: auto;transform: translateY(4px);}
+.help-sub {margin: 0;font-size: 20px;font-weight: 600;color: #2c2c2c;line-height: 1.2;}
+.help-btn {background: #eb3a42;color: #fff;border: none;border-radius: 6px;padding: 12px 20px;font-weight: 800;font-size: 13px;letter-spacing: 0.5px;box-shadow: 0 10px 20px rgba(235, 58, 66, 0.3);cursor: pointer;transition: all 0.2s ease;}
+.help-btn:hover {filter: brightness(0.95);transform: translateY(1px);}
+@media (max-width: 900px) {.help-card {flex-direction: column;align-items: flex-start;text-align: left;gap: 12px;} .help-left {flex-wrap: wrap;} .help-btn {width: 100%;text-align: center;}}
+
+/* ------------------ MODAL (from offer-model-business.html) ------------------ */
+:root{
+  --ink2:#111827; --cta:#ef445c; --cta-disabled:#f6cbd3; --border:#2c2c2c;
+}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.overlay.open{display:flex}
+.modal{width:min(860px,100%);background:#fff;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.28);overflow:hidden}
+.modal-inner{padding:22px;position:relative}
+.title{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:800;text-align:center;width:100%}
+.close{border:none;background:transparent;cursor:pointer;padding:6px;border-radius:8px;position:absolute;right:20px;top:22px}
+.close:hover{background:#f3f4f6}
+.close svg{width:22px;height:22px}
+
+.seg-tabs{display:flex;justify-content:center;width:max-content;margin: 16px auto 24px;padding:4px;border-radius:999px;background:#bfbfbf}
+.seg-tab{border:0;background:transparent;color:#e9e9e9;font:600 14px/1 Poppins,system-ui,sans-serif;padding:8px 22px;border-radius:999px;cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+.seg-tab.colive{background:#fff;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+form{margin-top:6px}
+.grid-modal{display:grid;gap:12px}
+@media(min-width:760px){.grid-modal.two{grid-template-columns:1fr 1fr}.full{grid-column:1 / -1}}
+.input-modal,.select-modal,.textarea-modal{width:100%;height:48px;border-radius:10px;border:1.5px solid var(--border);padding:12px 14px;font:500 14px/1.3 Poppins,system-ui,sans-serif;color:#111827;background:#fff}
+.textarea-modal{height:96px;resize:vertical}
+.select-modal{appearance:none;background:#fff}
+.select-wrap{position:relative}
+.chev{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#374151}
+.chev svg{width:18px;height:18px}
+
+.q{margin-top:12px;font-weight:600;text-align:center}
+.radios{display:flex;gap:32px;justify-content:center;margin-top:6px;color:#1f2937;font-weight:500}
+
+.consent{margin-top:12px;display:flex;align-items:flex-start;gap:10px;color:#6b7280;font-size:13px}
+.submit-row{margin-top:20px;display:flex;justify-content:center}
+.btn-modal{min-width:180px;height:42px;border:none;border-radius:8px;font-weight:800;letter-spacing:.4px;color:#fff;background:var(--cta);cursor:pointer}
+.btn-modal:disabled{background:var(--cta-disabled);cursor:not-allowed}
+.hidden{display:none}
+
+/* ===== Popup iframe overlay (OTP / Thank You) ===== */
+.overlay.popup{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:center;justify-content:center;padding:16px;z-index:120}
+.overlay.popup.open{display:flex}
+.popup-box{width:min(640px, 96vw); height:min(560px, 92vh); background:#fff; border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.28); overflow:hidden; position:relative}
+.popup-close{position:absolute; right:12px; top:12px; border:none; background:#fff; border-radius:10px; padding:6px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.popup-iframe{width:100%; height:100%; border:0; display:block}
+
+</style>
+</head>
+
+<body>
+<!-- The open modal button at the TOP of the title -->
+        <button class="open-offer-btn" id="openBtn">GET PERSONALISED OFFERS</button>
+  <!-- ========== FIRST SECTION ========== -->
+  <main class="container hero">
+    <div class="hero-wrap">
+      <div class="megaphone">
+        <img src="form-banner.png" alt="Desktop Image" class="desktop">
+        <img src="form-banner-mob.png" alt="Mobile Image" class="mobile">
+      </div>
+
+      <aside class="card-red" aria-labelledby="title">
+        
+
+        <h3 id="title">REFER A FRIEND</h3>
+        <p class="sub">All you have to do is bring in your friends to COL</p>
+
+        <div class="steps-head" aria-hidden="true">
+          <div class="track">
+            <span class="dot left"></span>
+            <span class="dot right"></span>
+          </div>
+          <div class="steps-labels">
+            <span>Your details</span><span>Friends details</span>
+          </div>
+        </div>
+
+        <form id="refForm" novalidate>
+          <div class="field"><input class="input" type="text" name="your_name" placeholder="Your name" required></div>
+          <div class="field"><input class="input" type="tel" name="your_phone" placeholder="Registered mobile number/Acc number" pattern="\\d{10}" required></div>
+
+          <div class="info-pill">
+            <div class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M3 6h18v12H3z" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" />
+                <path d="M3 7l9 6 9-6" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            You’re just one step away from winning assured rewards
+          </div>
+
+          <button class="btn" type="submit">PROCEED</button>
+        </form>
+      </aside>
+    </div>
+
+    <section class="below">
+      <h1>Here’s how you can refer your friend</h1>
+      <div class="three">
+        <div class="item"><div class="iicon">🪪</div><div><b>Share your friend’s contcol</b><p>Give us their basic details to get started.</p></div></div>
+        <div class="item"><div class="iicon">👥</div><div><b>Your friend subscribes to COL Fibernet</b><p>We’ll help them complete the signup.</p></div></div>
+        <div class="item"><div class="iicon">💸</div><div><b>Enjoy Rs. 250 Cashback*</b><p>On your next month’s bill after colivation.</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== SECOND SECTION (CARDS) ========== -->
+  <main class="wrap2">
+    <section class="grid" aria-label="Rewards and Video">
+      <article class="card2 reward">
+        <h2>Rewards for referring <em>to COL</em><br/>broadband connections</h2>
+        <p>Refer COL Fibernet to your friends, family, and get rewards. We have a strong customer referral program where we provide discounts, cashbacks or partner discounts for successful referrals.</p>
+        <i class="cutout" aria-hidden="true"></i>
+        <img src="cx.png" alt="col referral visual">
+      </article>
+
+      <article class="card2 video" role="group" aria-label="Referral Program Video">
+        <img src="referal-pic.png" alt="col referral visual">
+        <div class="pill">
+          <div class="txt">
+            <time datetime="PT51S">0:51 mins</time>
+            <b>Learn how to take advantage of our Referral Program</b>
+          </div>
+          <button class="play" aria-label="Play video">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4l10 6-10 6V4z"/></svg>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <section class="help-strip">
+      <div class="help-card">
+        <div class="help-left">
+          <img src="choose-me-lg.svg" alt="Person thinking" class="help-img">
+          <p class="help-sub">which internet<br>plan to go for?</p>
+        </div>
+        <button class="help-btn">HELP ME CHOOSE</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= Modal Markup (merged) ================= -->
+  <div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-inner">
+        <button class="close" id="closeBtn" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#111827" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+
+        <h2 class="title">Share your details to get personalised offers!</h2>
+
+        <!-- Tabs -->
+        <div class="seg-tabs" role="tablist">
+          <button class="seg-tab colive" data-tab="home">Home</button>
+          <button class="seg-tab" data-tab="biz">Business</button>
+        </div>
+
+        <!-- HOME FORM -->
+        <form id="formHome" novalidate>
+          <div class="grid-modal">
+            <input class="input-modal full" type="text" name="name" placeholder="Name*" required />
+            <div class="grid-modal two full">
+              <input class="input-modal" type="tel" name="phone" placeholder="Phone Number*" required />
+              <div class="select-wrap">
+                <select class="select-modal" name="city" required>
+                  <option value="" disabled selected>City*</option>
+                  <option>Hyderabad</option><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Mumbai</option>
+                </select>
+                <span class="chev"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="currentColor"/></svg></span>
+              </div>
+            </div>
+            <textarea class="textarea-modal full" name="address" placeholder="Address*" required></textarea>
+          </div>
+
+          <div class="q">Do you live in a multi-storey house?</div>
+          <div class="radios">
+            <label><input type="radio" name="multi" value="yes" required> Yes</label>
+            <label><input type="radio" name="multi" value="no"> No</label>
+          </div>
+
+          <label class="consent"><input type="checkbox" id="agreeHome"> <span>I agree to be contcoled by col and its group of companies.</span></label>
+
+          <div class="submit-row"><button class="btn-modal" id="btnHome" type="submit">GET OFFER</button></div>
+        </form>
+
+        <!-- BUSINESS FORM -->
+        <form id="formBiz" class="hidden" novalidate>
+          <div class="grid-modal">
+            <input class="input-modal full" type="text" name="name" placeholder="Name*" required />
+            <div class="grid-modal two full">
+              <input class="input-modal" type="tel" name="phone" placeholder="Phone Number*" required />
+              <div class="select-wrap">
+                <select class="select-modal" name="city" required>
+                  <option value="" disabled selected>City*</option>
+                  <option>Hyderabad</option><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Mumbai</option>
+                </select>
+                <span class="chev"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="currentColor"/></svg></span>
+              </div>
+            </div>
+            <textarea class="textarea-modal full" name="address" placeholder="Address*" required></textarea>
+            <div class="grid-modal two full">
+              <input class="input-modal" type="text" name="company" placeholder="Company Name*" required />
+              <input class="input-modal" type="email" name="email" placeholder="Email*" required />
+            </div>
+          </div>
+
+          <div class="q">Is your office premises within a tech park?</div>
+          <div class="radios">
+            <label><input type="radio" name="techpark" value="yes" required> Yes</label>
+            <label><input type="radio" name="techpark" value="no"> No</label>
+          </div>
+
+          <label class="consent"><input type="checkbox" id="agreeBiz"> <span>I agree to be contcoled by COL and its group of companies.</span></label>
+
+          <div class="submit-row"><button class="btn-modal" id="btnBiz" type="submit">REQUEST CALL</button></div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+// ===== Referral form (from index.html) =====
+const form=document.getElementById('refForm');
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const popup = document.getElementById('popupOverlay');
+  const frame = document.getElementById('popupFrame');
+  if(frame) frame.src = 'otp_verification_error.html';
+  if(popup) popup.classList.add('open');
+});
+
+// ===== Modal logic (from offer-model-business.html) =====
+const overlay=document.getElementById('overlay');
+const openBtn=document.getElementById('openBtn');
+const closeBtn=document.getElementById('closeBtn');
+const segTabs=document.querySelectorAll('.seg-tab');
+const formHome=document.getElementById('formHome');
+const formBiz=document.getElementById('formBiz');
+const btnHome=document.getElementById('btnHome');
+const btnBiz=document.getElementById('btnBiz');
+const agreeHome=document.getElementById('agreeHome');
+const agreeBiz=document.getElementById('agreeBiz');
+
+openBtn.onclick=()=>overlay.classList.add('open');
+closeBtn.onclick=()=>overlay.classList.remove('open');
+overlay.onclick=e=>{if(e.target===overlay)overlay.classList.remove('open');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.classList.remove('open');});
+
+function colivate(which){
+  segTabs.forEach(btn=>{
+    const col=btn.dataset.tab===which;
+    btn.classList.toggle('colive',col);
+  });
+  const home=which==='home';
+  formHome.classList.toggle('hidden',!home);
+  formBiz.classList.toggle('hidden',home);
+}
+segTabs.forEach(btn=>btn.addEventListener('click',()=>colivate(btn.dataset.tab)));
+
+function watch(formEl, checkbox, button){
+  function update(){button.disabled=!(formEl.checkValidity()&&checkbox.checked);}
+  formEl.addEventListener('input',update);
+  checkbox.addEventListener('change',update);
+  formEl.addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!formEl.checkValidity()||!checkbox.checked){formEl.reportValidity();return;}
+    alert('Form submitted successfully!');
+    formEl.reset();update();overlay.classList.remove('open');
+  });
+  update();
+}
+watch(formHome,agreeHome,btnHome);
+watch(formBiz,agreeBiz,btnBiz);
+
+// ===== Robust Offer Modal open/submit (no validation/consent required) =====
+(function(){
+  const overlay = document.getElementById('overlay');
+  const openBtn = document.getElementById('openBtn');
+  const closeBtn = document.getElementById('closeBtn');
+  const formHome = document.getElementById('formHome');
+  const formBiz = document.getElementById('formBiz');
+  const btnHome = document.getElementById('btnHome');
+  const btnBiz = document.getElementById('btnBiz');
+
+  function openOffer(){ if(overlay){ overlay.classList.add('open'); } }
+  function closeOffer(){ if(overlay){ overlay.classList.remove('open'); } }
+
+  if(openBtn){ openBtn.onclick = openOffer; }
+  if(closeBtn){ closeBtn.onclick = closeOffer; }
+  if(overlay){
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeOffer(); });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeOffer(); });
+  }
+
+  // Always enable buttons
+  if(btnHome){ btnHome.disabled = false; btnHome.removeAttribute('disabled'); }
+  if(btnBiz){ btnBiz.disabled = false; btnBiz.removeAttribute('disabled'); }
+
+  function handleSubmit(e){
+    e.preventDefault();
+    alert('Thanks! We\'ll send you offers shortly.');
+    closeOffer();
+  }
+
+  if(formHome){ formHome.addEventListener('submit', handleSubmit, true); }
+  if(formBiz){ formBiz.addEventListener('submit', handleSubmit, true); }
+  if(btnHome){ btnHome.addEventListener('click', (e)=>{ if(formHome) handleSubmit(e); }, true); }
+  if(btnBiz){ btnBiz.addEventListener('click', (e)=>{ if(formBiz) handleSubmit(e); }, true); }
+})();
+
+// ===== OTP Popup controls =====
+const popupOverlay = document.getElementById('popupOverlay');
+const popupClose = document.getElementById('popupClose');
+popupClose && popupClose.addEventListener('click', ()=>popupOverlay.classList.remove('open'));
+popupOverlay && popupOverlay.addEventListener('click', e=>{ if(e.target===popupOverlay) popupOverlay.classList.remove('open'); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') popupOverlay.classList.remove('open'); });
+</script>
+
+  <!-- ===== Popup Overlay for OTP & Thank You (iframe) ===== -->
+  <div class="overlay popup" id="popupOverlay" aria-hidden="true">
+    <div class="popup-box" role="dialog" aria-modal="true" aria-label="OTP Popup">
+      <button class="popup-close" id="popupClose" aria-label="Close popup">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#111827" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <iframe id="popupFrame" class="popup-iframe"></iframe>
+    </div>
+  </div>
+
+
+<script>
+// ===== Generic CLOSE handler for ANY overlay/modal =====
+(function(){
+  // Close function that shuts only the nearest open overlay (fallback: all)
+  function closeNearestOverlay(startEl){
+    // Try to find the nearest ancestor .overlay
+    let overlay = startEl ? startEl.closest('.overlay') : null;
+    if (overlay) {
+      overlay.classList.remove('open');
+    } else {
+      // Fallback: close any open overlays
+      document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+    }
+  }
+
+  // Click delegation for: #closeBtn, #popupClose, and [data-close-modal]
+  document.addEventListener('click', (e) => {
+    const closeEl = e.target.closest('#closeBtn, #popupClose, [data-close-modal]');
+    if (closeEl) {
+      e.preventDefault();
+      closeNearestOverlay(closeEl);
+    }
+  }, true);
+
+  // ESC to close whichever overlay is open (last wins)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const openOverlays = Array.from(document.querySelectorAll('.overlay.open'));
+      if (openOverlays.length) {
+        // Close the topmost one (assume last in DOM order is top)
+        openOverlays.reverse()[0].classList.remove('open');
+      }
+    }
+  }, true);
+
+  // Click on overlay background to close
+  document.addEventListener('click', (e) => {
+    const overlay = e.target.classList && e.target.classList.contains('overlay') ? e.target : null;
+    if (overlay) {
+      overlay.classList.remove('open');
+    }
+  }, true);
+})();
+</script>
+
+</body>
+</html>
